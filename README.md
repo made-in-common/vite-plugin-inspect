@@ -58,6 +58,26 @@ export default {
 
 After running `vite build`, the inspector client will be generated under `.vite-inspect`, where you can use `npx serve .vite-inspect` to check the result.
 
+## Reading the Metrics view
+
+Open **Metrics** in the inspector toolbar and select a Vite environment, such
+as `client`. The `transform` tab includes recorded `load` and `transform`
+steps. The `resolveId` tab shows recorded module resolution steps.
+
+- **Type** shows the plugin's `enforce` setting (`pre` or `post`) when set.
+- **Passes** counts the recorded steps for a plugin in the selected tab.
+- **Total Time** adds their elapsed times. A plugin with many inexpensive
+  passes can still have a high total.
+- **Average Time** divides the total by the number of passes. A dash in all
+  three columns means there are no recorded passes for that plugin.
+
+Click a plugin with recorded time to see the timing by module. Hook calls
+can overlap in time, so use the totals to identify expensive steps.
+
+In dev mode, **server.middleware** shows up to 50 URLs with the highest
+recorded middleware times. Each bar shows the estimated time spent in the
+individual middleware handlers for a URL.
+
 ## Sponsors
 
 <p align="center">
