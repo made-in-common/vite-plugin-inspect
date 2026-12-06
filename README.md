@@ -74,6 +74,12 @@ steps. The `resolveId` tab shows recorded module resolution steps.
 Click a plugin with recorded time to see the timing by module. Hook calls
 can overlap in time, so use the totals to identify expensive steps.
 
+The chart follows the search and filters on the module list. If the chart
+is empty, return to the module list, clear **Search...**, and enable any
+relevant filters (**node_modules**, **virtual**, or **unreached**). The
+table totals include filtered-out modules and timed transforms that return
+no code. Those transforms have no bars in the chart.
+
 In dev mode, **server.middleware** shows up to 50 URLs with the highest
 recorded middleware times. Each bar shows the estimated time spent in the
 individual middleware handlers for a URL.
