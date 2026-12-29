@@ -19,20 +19,27 @@ export function createEnvOrderHooks<Args extends readonly unknown[]>(
   const remainingEnvs = new Set<string>(environmentNames)
   let ranFirst = false
   let ranLast = false
+  let queue = Promise.resolve()
 
-  return async (envName: string, ...args: Args) => {
-    if (!ranFirst) {
-      ranFirst = true
-      await onFirst?.(...args)
+  return (envName: string, ...args: Args) => {
+    const run = async () => {
+      if (!ranFirst) {
+        ranFirst = true
+        await onFirst?.(...args)
+      }
+
+      remainingEnvs.delete(envName)
+      await onEach?.(...args)
+
+      if (!ranLast && remainingEnvs.size === 0) {
+        ranLast = true
+        await onLast?.(...args)
+      }
     }
 
-    remainingEnvs.delete(envName)
-    await onEach?.(...args)
-
-    if (!ranLast && remainingEnvs.size === 0) {
-      ranLast = true
-      await onLast?.(...args)
-    }
+    const result = queue.then(run)
+    queue = result.catch(() => {})
+    return result
   }
 }
 
