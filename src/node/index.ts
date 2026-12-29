@@ -207,18 +207,20 @@ export default function PluginInspect(options: ViteInspectOptions = {}): Plugin 
 
       if (build) {
         const buildGenerator = createBuildGenerator(ctx)
+        let loggedOutput = false
         onBuildEnd = createEnvOrderHooks<[pluginCtx: Rollup.PluginContext]>(Object.keys(config.environments), {
           async onFirst() {
             await buildGenerator.setupOutputDir()
           },
           async onEach(pluginCtx) {
             await buildGenerator.generateForEnv(pluginCtx)
-          },
-          async onLast(pluginCtx) {
             await buildGenerator.generateMetadata()
 
-            const dir = buildGenerator.getOutputDir()
-            pluginCtx.environment.logger.info(`${c.green('Inspect report generated at')}  ${c.dim(dir)}`)
+            if (!loggedOutput) {
+              loggedOutput = true
+              const dir = buildGenerator.getOutputDir()
+              pluginCtx.environment.logger.info(`${c.green('Inspect report generated at')}  ${c.dim(dir)}`)
+            }
           },
         })
       }
@@ -250,7 +252,7 @@ export default function PluginInspect(options: ViteInspectOptions = {}): Plugin 
       })
     },
     async buildEnd() {
-      onBuildEnd?.(this.environment.name, this)
+      await onBuildEnd?.(this.environment.name, this)
     },
     sharedDuringBuild: true,
   }
